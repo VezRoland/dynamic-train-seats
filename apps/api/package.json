@@ -1,0 +1,19 @@
+{
+  "name": "@dynamic-train-seats/api",
+  "main": "index.ts",
+  "type": "module",
+  "scripts": {
+    "dev": "bun run index.ts",
+    "start": "bun run index.ts"
+  },
+  "dependencies": {
+    "@trpc/server": "^11.7.1",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "@dynamic-train-seats/api-logic": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.5"
+  }
+}

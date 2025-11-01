@@ -1,0 +1,7 @@
+{
+  "name": "@dynamic-train-seats/db",
+  "type": "module",
+  "devDependencies": {
+    "prisma": "^6.18.0"
+  }
+}
