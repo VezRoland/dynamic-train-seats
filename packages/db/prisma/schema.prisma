@@ -7,3 +7,80 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model Trip {
+  id    String        @id @default(uuid())
+  stops Stop[]
+  cars  CarInstance[]
+}
+
+model CarInstance {
+  id     String  @id @default(uuid())
+  number Int
+  type   CarType @relation(fields: [typeId], references: [id], onDelete: Cascade)
+  typeId String
+  trip   Trip    @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  tripId String
+  seats  Seat[]
+
+  @@unique([tripId, number])
+}
+
+model Seat {
+  id               String            @id @default(uuid())
+  floor            Int               @db.SmallInt
+  row              Int               @db.SmallInt
+  column           Int               @db.SmallInt
+  rotation         Int               @db.SmallInt
+  car              CarInstance       @relation(fields: [carId], references: [id], onDelete: Cascade)
+  carId            String
+  seatReservations SeatReservation[]
+
+  @@unique([carId, floor, row, column])
+}
+
+model SeatReservation {
+  id              String               @id @default(uuid())
+  status          String
+  seat            Seat                 @relation(fields: [seatId], references: [id], onDelete: Cascade)
+  seatId          String
+  group           SeatReservationGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId         String
+  boardingStop    Stop                 @relation(fields: [boardingStopId], references: [id], name: "boarding", onDelete: Cascade)
+  boardingStopId  String
+  alightingStop   Stop                 @relation(fields: [alightingStopId], references: [id], name: "alighting", onDelete: Cascade)
+  alightingStopId String
+
+  @@unique([boardingStopId, alightingStopId, seatId])
+}
+
+model SeatReservationGroup {
+  id               String            @id @default(uuid())
+  seatReservations SeatReservation[]
+}
+
+model CarType {
+  id   String        @id @default(uuid())
+  name String
+  cars CarInstance[]
+}
+
+model Station {
+  id       String @id @default(uuid())
+  name     String
+  location String
+  stops    Stop[]
+}
+
+model Stop {
+  id                        String            @id @default(uuid())
+  order                     Int               @db.SmallInt
+  arrivesAt                 DateTime          @db.Timestamptz()
+  departuresAt              DateTime          @db.Timestamptz()
+  trip                      Trip              @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  tripId                    String
+  station                   Station           @relation(fields: [stationId], references: [id], onDelete: Cascade)
+  stationId                 String
+  boardingSeatReservations  SeatReservation[] @relation(name: "boarding")
+  alightingSeatReservations SeatReservation[] @relation(name: "alighting")
+}
